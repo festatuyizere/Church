@@ -38,8 +38,8 @@
 
   <div id="signin">
     <form id="lform">
-      <label for="user">Email or username</label>
-      <input id="user" type="text" autocomplete="username" required>
+      <label for="user">Email</label>
+      <input id="user" type="email" autocomplete="username" required>
       <label for="pass">Password</label>
       <input id="pass" type="password" autocomplete="current-password" required>
       <button>Sign in</button>
@@ -49,80 +49,58 @@
 
   <div id="reset">
     <form id="rform">
-      <label for="email">Email or username</label>
-      <input id="email" type="text" autocomplete="username" required>
-      <label for="code">Reset code (from your admin)</label>
-      <input id="code" type="text" autocomplete="one-time-code" required>
-      <label for="newpass">New password (8+ characters)</label>
-      <input id="newpass" type="password" minlength="8" autocomplete="new-password" required>
-      <label for="confirm">Confirm new password</label>
-      <input id="confirm" type="password" minlength="8" autocomplete="new-password" required>
-      <button>Reset password</button>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <button>Email me a reset link</button>
     </form>
     <a href="#signin">Back to sign in</a>
   </div>
+
+  <form id="nform" hidden>
+    <label for="newpass">New password (8+ characters)</label>
+    <input id="newpass" type="password" minlength="8" autocomplete="new-password" required>
+    <label for="confirm">Confirm new password</label>
+    <input id="confirm" type="password" minlength="8" autocomplete="new-password" required>
+    <button>Save new password</button>
+  </form>
 
   <footer>
     Church of the Nazarene Remera Parish · Kigali, Rwanda<br>
     <span>Compliant with Rwanda Law No. 058/2021 on Personal Data Protection</span>
   </footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let users = [];
-try { users = (JSON.parse(localStorage.getItem("portal")) || {}).users || []; } catch (e) {}
-users = users.filter(u => u.hash);
 const say = text => $("msg").textContent = text;
+const recovering = new URLSearchParams(location.search).has("recover");
 onhashchange = () => say("");
-if (!users.length) $("msg").innerHTML = 'No login has been created on this device yet. <a href="portal.html">Open the portal</a> and add a user with a password.';
+if (recovering) { $("signin").hidden = true; $("nform").hidden = false; }
+else db.auth.getSession().then(({ data }) => { if (data.session) location.replace("portal.html"); });
+if (sessionStorage.getItem("portalMsg")) { say(sessionStorage.getItem("portalMsg")); sessionStorage.removeItem("portalMsg"); }
 
-async function hashOf(password, salt) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name:"PBKDF2", salt:enc.encode(salt), iterations:600000, hash:"SHA-256" }, key, 256);
-  return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("");
-}
 $("lform").onsubmit = async e => {
   e.preventDefault();
-  const name = $("user").value.trim().toLowerCase();
-  if (!users.length) { $("msg").innerHTML = 'No login exists in this browser yet. <a href="portal.html">Open the portal</a>, go to Users and add one.'; return; }
   say("Checking…");
-  try {
-  for (const u of users) {
-    if (u.email.toLowerCase() !== name && u.name.toLowerCase() !== name) continue;
-    if (await hashOf($("pass").value, u.salt) === u.hash) {
-      sessionStorage.setItem("portalUser", u.id);
-      location.href = "portal.html";
-      return;
-    }
-  }
-  say("Wrong email/username or password.");
-  } catch (err) { say("Sign in could not run. Open the site with an https:// address in an up-to-date browser."); }
+  const { error } = await db.auth.signInWithPassword({ email:$("user").value.trim(), password:$("pass").value });
+  if (error) return say(error.status === 400 ? "Wrong email or password." : "Sign in could not run: " + error.message);
+  location.href = "portal.html";
 };
 $("rform").onsubmit = async e => {
   e.preventDefault();
+  say("Sending…");
+  const { error } = await db.auth.resetPasswordForEmail($("email").value.trim(), { redirectTo:location.origin + location.pathname + "?recover=1" });
+  say(error ? "The email could not be sent: " + error.message : "If that email has a login, a reset link is on its way.");
+};
+$("nform").onsubmit = async e => {
+  e.preventDefault();
   if ($("newpass").value !== $("confirm").value) return say("The passwords do not match.");
-  say("Checking…");
-  try {
-    const data = JSON.parse(localStorage.getItem("portal"));
-    const name = $("email").value.trim().toLowerCase();
-    const u = data.users.find(x => x.email.toLowerCase() === name || x.name.toLowerCase() === name);
-    const r = u && u.reset;
-    if (!r || Date.now() > r.expires || r.tries >= 5) return say("Wrong or expired code. Ask your admin for a new one.");
-    if (await hashOf($("code").value.trim().toUpperCase(), r.salt) !== r.hash) {
-      r.tries++;
-      localStorage.setItem("portal", JSON.stringify(data));
-      return say("Wrong or expired code. Ask your admin for a new one.");
-    }
-    u.salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-    u.hash = await hashOf($("newpass").value, u.salt);
-    delete u.reset;
-    localStorage.setItem("portal", JSON.stringify(data));
-    users = data.users.filter(x => x.hash);
-    e.target.reset();
-    location.hash = "signin";
-    setTimeout(() => say("Password changed. Sign in with your new password."), 50);
-  } catch (err) { say("The password could not be reset in this browser."); }
+  const { error } = await db.auth.updateUser({ password:$("newpass").value });
+  if (error) return say("Not saved: " + error.message + " Ask for a new reset link.");
+  await db.auth.signOut();
+  sessionStorage.setItem("portalMsg", "Password changed. Sign in with your new password.");
+  location.href = "index.html";
 };
 </script>
 </body>

@@ -48,7 +48,7 @@ const tabs = ["Dashboard","All members","Departments","Families","Baptized","Not
 let data = { members:[], users:[], depts:[], families:[] };
 let me = null;
 let tab = "Dashboard";
-async function logout() { await db.auth.signOut(); location.href = "index.html"; }
+async function logout() { await db.auth.signOut(); location.href = "./"; }
 let editId = null, adding = false;
 const places = {
   "Kigali City":["Gasabo","Kicukiro","Nyarugenge"],
@@ -355,13 +355,13 @@ async function uploadOld() {
 }
 async function start() {
   const { data:{ session } } = await db.auth.getSession();
-  if (!session) return location.replace("index.html");
+  if (!session) return location.replace("./");
   try { await load(); } catch (e) { $("view").textContent = "Could not load records: " + e.message; return; }
   me = data.users.find(u => u.user_id === session.user.id);
   if (!me) {
     await db.auth.signOut();
     sessionStorage.setItem("portalMsg", "This login has not been given access to the portal. Ask your admin.");
-    return location.replace("index.html");
+    return location.replace("./");
   }
   render();
 }

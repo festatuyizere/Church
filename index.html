@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+  // Show the folder address (.../Church/) instead of .../Church/index.html
+  if (location.pathname.endsWith("/index.html"))
+    history.replaceState(null, "", location.pathname.slice(0, -10) + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Church Leadership Login</title>
 <link rel="icon" type="image/png" href="faricon.png">
@@ -100,7 +105,7 @@ $("nform").onsubmit = async e => {
   if (error) return say("Not saved: " + error.message + " Ask for a new reset link.");
   await db.auth.signOut();
   sessionStorage.setItem("portalMsg", "Password changed. Sign in with your new password.");
-  location.href = "index.html";
+  location.href = "./";
 };
 </script>
 </body>

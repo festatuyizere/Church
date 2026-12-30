@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Portal</title>
+<link rel="icon" type="image/png" href="faricon.png">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#0f172a; color:#e2e8f0; font-family:"Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:#1b263b; }
+  header img { width:42px; height:42px; border-radius:50%; background:#fff; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; padding:12px 16px; }
+  button, .btn { padding:9px 14px; border:0; border-radius:8px; background:#334155; color:#fff; font-size:14px; cursor:pointer; }
+  button.on, button.main { background:#4f39f6; }
+  main { padding:0 16px 40px; max-width:1000px; margin:auto; }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; background:#1b263b; padding:14px; border-radius:12px; }
+  label { font-size:13px; color:#94a3b8; }
+  input, select { display:block; width:100%; padding:9px; margin-top:4px; border-radius:8px; border:1px solid #334155; background:#111a2f; color:#fff; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .card { background:#1b263b; padding:14px; border-radius:12px; }
+  .card b { display:block; font-size:28px; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; }
+  th, td { text-align:left; padding:9px; border-bottom:1px solid #334155; }
+  a { color:#a5b4fc; }
+  .muted { color:#94a3b8; }
+  .stat { border-top:3px solid #6366f1; color:#94a3b8; }
+  .stat b { color:#fff; }
+  .panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:12px; margin-top:12px; }
+  .panels h3 { margin-top:0; }
+  .row { display:flex; justify-content:space-between; margin-top:10px; font-size:14px; }
+  .bar { height:8px; margin-top:4px; background:#334155; border-radius:8px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#6366f1; }
+  .pill { padding:3px 10px; border-radius:20px; background:#475569; font-size:12px; }
+  .pill.ok { background:#166534; }
+</style>
+</head>
+<body>
+<header><img src="faricon.png" alt=""><strong>Church of the Nazarene, Remera: Member Portal</strong></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+
+<script>
+const tabs = ["Dashboard","All members","Departments","Families","Baptized","Not baptized","Users"];
+let data = { members:[], users:[] };
+try { data = JSON.parse(localStorage.getItem("portal")) || data; } catch (e) {}
+let tab = "Dashboard";
+let editId = null, adding = false;
+const places = {
+  "Kigali City":["Gasabo","Kicukiro","Nyarugenge"],
+  "Northern":["Burera","Gakenke","Gicumbi","Musanze","Rulindo"],
+  "Southern":["Gisagara","Huye","Kamonyi","Muhanga","Nyamagabe","Nyanza","Nyaruguru","Ruhango"],
+  "Eastern":["Bugesera","Gatsibo","Kayonza","Kirehe","Ngoma","Nyagatare","Rwamagana"],
+  "Western":["Karongi","Ngororero","Nyabihu","Nyamasheke","Rubavu","Rusizi","Rutsiro"]
+};
+const opts = list => '<option value="">Choose</option>' + list.map(x => `<option>${x}</option>`).join("");
+const baseDepts = ["Ibisonga","Protocol","Media","Intercession","Security","Member","Worship team"];
+const baseFamilies = ["Rusi","Deborah","Esther","Abigail","Jehovah Shammah","Jehovah Rapha","Jehovah Shalom","Jehovah Jireh","Jehovah Sabaoth","Jehovah Raah","Abagabo"];
+const nextNo = () => "NZ-" + String(Math.max(0, ...data.members.map(m => Number((m.memberId || "").slice(3)) || 0)) + 1).padStart(4, "0");
+function upgrade() {
+  data.depts ||= [...baseDepts];
+  data.families ||= [...baseFamilies];
+  for (const [list, key] of [["depts","dept"],["families","family"]])
+    data.members.forEach(m => { if (m[key] && !data[list].includes(m[key])) data[list].push(m[key]); });
+  data.members.forEach(m => {
+    m.memberId ||= nextNo();
+    m.status ||= "Active";
+    if (!m.marital && m.married) m.marital = m.married === "Yes" ? "Married" : "Single";
+  });
+}
+upgrade();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+function save() {
+  try { localStorage.setItem("portal", JSON.stringify(data)); return true; }
+  catch (e) { alert("Not saved: browser storage is full or blocked."); return false; }
+}
+function table(heads, rows) {
+  if (!rows.length) return "<p>No records yet.</p>";
+  return `<div class="scroll"><table><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+function memberTable(list) {
+  return table(["Member ID","Name","National ID","Contact","Email","Location","Birthday","Department","Family","Marital","Baptized","Baptism date","Welcomed","Status","Emergency contact","Father","Mother",""],
+    list.map(m => [esc(m.memberId), esc(m.name), esc(m.nationalId), esc(m.phone), esc(m.email), esc([m.cell, m.sector, m.district, m.province].filter(Boolean).join(", ")),
+      esc(m.birth), esc(m.dept), esc(m.family), esc(m.marital), esc(m.baptized), esc(m.baptismDate), esc(m.welcomeDate),
+      `<span class="pill ${m.status === "Active" ? "ok" : ""}">${esc(m.status)}</span>`,
+      esc([m.emName, m.emPhone, m.emPlace].filter(Boolean).join(", ")),
+      ...["father","mother"].map(p => esc([m[p+"Name"], m[p+"Status"]].filter(Boolean).join(", "))),
+      `<button onclick="edit(${m.id})">Edit</button> <button onclick="remove('members',${m.id})">Delete</button>`]));
+}
+function bars(title, key, none) {
+  const n = {};
+  data.members.forEach(m => { const k = m[key] || none; n[k] = (n[k] || 0) + 1; });
+  return `<section class="card"><h3>${title}</h3>${Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="row"><span>${esc(k)}</span><span>${v}</span></div><div class="bar"><i style="width:${v / data.members.length * 100}%"></i></div>`).join("") || "<p>No data yet.</p>"}</section>`;
+}
+function grouped(key, list, label) {
+  return `<form onsubmit="addGroup(event,'${list}')"><label>New ${label}<input name="name" required></label><button class="main">Add ${label}</button></form>` +
+    data[list].map((name, i) => {
+      const found = data.members.filter(m => m[key] === name);
+      return `<h3>${esc(name)} (${found.length}) ${found.length ? "" : `<button onclick="removeGroup('${list}',${i})">Remove</button>`}</h3>${found.length ? memberTable(found) : ""}`;
+    }).join("");
+}
+function addGroup(e, list) {
+  e.preventDefault();
+  const name = e.target.elements.name.value.trim();
+  if (!name) return;
+  if (data[list].some(x => x.toLowerCase() === name.toLowerCase())) return alert("That name already exists.");
+  data[list].push(name);
+  if (!save()) data[list].pop();
+  render();
+}
+function removeGroup(list, i) {
+  if (!confirm("Remove " + data[list][i] + "?")) return;
+  data[list].splice(i, 1); save(); render();
+}
+function birthdays() {
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return data.members.filter(m => m.birth).map(m => {
+    const [, mo, d] = m.birth.split("-").map(Number);
+    let next = new Date(today.getFullYear(), mo - 1, d);
+    if (next < today) next = new Date(today.getFullYear() + 1, mo - 1, d);
+    return { name:m.name, next, days:Math.round((next - today) / 864e5) };
+  }).filter(b => b.days <= 30).sort((a, b) => a.days - b.days);
+}
+
+const views = {
+  "Dashboard": () => {
+    const total = data.members.length, count = (k, v) => data.members.filter(m => m[k] === v).length;
+    const cards = [["Total members",total],["Active",count("status","Active")],["Baptized",count("baptized","Yes")],["Not baptized",total - count("baptized","Yes")],["Married",count("marital","Married")],["Families",new Set(data.members.map(m => m.family).filter(Boolean)).size]];
+    return `<p class="muted">${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p>
+      <div class="cards">${cards.map(c => `<div class="card stat">${c[0]}<b>${c[1]}</b></div>`).join("")}</div>
+      <div class="panels"><section class="card"><h3>Upcoming birthdays (30 days)</h3>${table(["Name","Date","In"], birthdays().map(x => [esc(x.name), x.next.toLocaleDateString("en-GB",{day:"numeric",month:"short"}), x.days ? x.days + " day(s)" : "Today 🎉"]))}</section>
+      ${bars("Members by department","dept","No department")}${bars("Membership status","status","Active")}${bars("Members by district","district","Not recorded")}</div>`;
+  },
+  "All members": () => `<p><button class="${adding ? "" : "on"}" onclick="show(false)">Member list</button> <button class="${adding ? "on" : ""}" onclick="show(true)">Register new member</button></p>` + (!adding ? `<p><button onclick="exportMembers()">Export members (CSV)</button> <label>Import members (CSV)<input type="file" accept=".csv" onchange="importMembers(this.files[0])"></label></p>` + memberTable(data.members) : `<form id="mform">
+      <label>Full name<input name="name" required></label>
+      <label>National ID (optional)<input name="nationalId" inputmode="numeric"></label>
+      <label>Contact (phone)<input name="phone" type="tel" required></label>
+      <label>Email (optional)<input name="email" type="email"></label>
+      <label>Province<select name="province" required>${opts(Object.keys(places))}</select></label>
+      <label>District<select name="district" required></select></label>
+      <label>Sector<input name="sector" required></label>
+      <label>Cell<input name="cell" required></label>
+      <label>Date of birth<input name="birth" type="date"></label>
+      <label>Department<select name="dept" required>${opts(data.depts.map(esc))}</select></label>
+      <label>Family<select name="family" required>${opts(data.families.map(esc))}</select></label>
+      <label>Marital status<select name="marital" required><option value="">Choose</option><option>Single</option><option>Married</option></select></label>
+      <label>Status<select name="status"><option>Active</option><option>Inactive</option></select></label>
+      <label>Baptized<select name="baptized"><option>Yes</option><option>No</option></select></label>
+      <label>Emergency contact name<input name="emName" required></label>
+      <label>Emergency contact phone<input name="emPhone" type="tel" required></label>
+      <label>Emergency contact location<input name="emPlace" required></label>
+      <label>Date of baptism<input name="baptismDate" type="date"></label>
+      <label>Date welcomed in church<input name="welcomeDate" type="date"></label>
+      ${[["father","Father"],["mother","Mother"]].map(([p, t]) => `
+      <label>${t}'s full name<input name="${p}Name"></label>
+      <label>${t}'s status<select name="${p}Status"><option value="">Unknown</option><option>Alive</option><option>Deceased</option></select></label>`).join("")}
+      <button class="main">Save member</button>
+    </form>
+    <p><button onclick="backup()">Download backup</button> <label>Restore backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label></p>`),
+  "Departments": () => grouped("dept", "depts", "department"),
+  "Families": () => grouped("family", "families", "family"),
+  "Baptized": () => memberTable(data.members.filter(m => m.baptized === "Yes")),
+  "Not baptized": () => memberTable(data.members.filter(m => m.baptized !== "Yes")),
+  "Users": () => `<form id="uform">
+      <label>Full name<input name="name" required></label>
+      <label>Email<input name="email" type="email" required></label>
+      <label>Role<select name="role"><option>Admin</option><option>Pastor</option><option>Secretary</option><option>Department leader</option></select></label>
+      <label>Password (8+ characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>Confirm password<input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>Upload file (max 1 MB)<input name="file" type="file"></label>
+      <button class="main">Add user</button>
+    </form>` +
+    table(["Name","Email","Role","File","Password",""], data.users.map(u => [esc(u.name), esc(u.email), esc(u.role),
+      u.fileData ? `<a href="${esc(u.fileData)}" download="${esc(u.fileName)}">${esc(u.fileName)}</a>` : "None",
+      `${u.hash ? "Set" : "Not set"} <input type="password" id="pw${u.id}" placeholder="New password" autocomplete="new-password"><button onclick="setPassword(${u.id})">Save</button>`,
+      `<button onclick="remove('users',${u.id})">Delete</button>`]))
+};
+
+function render() {
+  $("nav").innerHTML = tabs.map(t => `<button class="${t === tab ? "on" : ""}" onclick="editId=null;adding=false;tab='${t}';render()">${t}</button>`).join("");
+  $("view").innerHTML = `<h2>${tab}</h2>` + views[tab]();
+  if ($("mform")) {
+    const form = $("mform"), old = data.members.find(m => m.id === editId);
+    const districts = () => form.district.innerHTML = opts(places[form.province.value] || []);
+    form.province.onchange = districts;
+    if (old) form.province.value = old.province || "";
+    districts();
+    if (old) for (const el of form.elements) if (el.name && old[el.name]) el.value = old[el.name];
+    form.onsubmit = e => {
+      e.preventDefault();
+      const item = Object.fromEntries(new FormData(form));
+      if (!item.name.trim() || !item.phone.trim() || !item.dept.trim() || !item.family.trim()) return alert("Name, contact, department and family are required.");
+      if (old) {
+        const i = data.members.indexOf(old);
+        data.members[i] = { ...item, id:old.id, memberId:old.memberId };
+        if (!save()) data.members[i] = old;
+      } else {
+        data.members.push({ ...item, id:Date.now(), memberId:nextNo() });
+        if (!save()) data.members.pop();
+      }
+      editId = null; adding = false; render();
+    };
+  }
+  if ($("uform")) $("uform").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), file = f.get("file");
+    if (f.get("password") !== f.get("confirm")) return alert("The passwords do not match.");
+    const user = { name:f.get("name"), email:f.get("email"), role:f.get("role"), ...await protect(f.get("password")) };
+    if (!file.size) return add("users", user);
+    if (file.size > 1048576) return alert("Please choose a file under 1 MB.");
+    const reader = new FileReader();
+    reader.onload = () => add("users", { ...user, fileName:file.name, fileData:reader.result });
+    reader.readAsDataURL(file);
+  };
+}
+function edit(id) { editId = id; adding = true; tab = "All members"; render(); }
+function show(form) { editId = null; adding = form; render(); }
+async function protect(password, salt) {
+  salt ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name:"PBKDF2", salt:enc.encode(salt), iterations:600000, hash:"SHA-256" }, key, 256);
+  return { salt, hash:Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("") };
+}
+async function setPassword(id) {
+  const value = $("pw" + id).value;
+  if (value.length < 8) return alert("Use at least 8 characters.");
+  const safe = await protect(value);
+  Object.assign(data.users.find(u => u.id === id), safe);
+  if (save()) alert("Password saved.");
+  render();
+}
+function add(list, item) {
+  data[list].push({ ...item, id:Date.now() });
+  if (!save()) data[list].pop();
+  render();
+}
+function remove(list, id) {
+  if (!confirm("Delete this record?")) return;
+  data[list] = data[list].filter(x => x.id !== id);
+  save(); render();
+}
+const fields = ["memberId","name","nationalId","phone","email","birth","province","district","sector","cell","dept","family","marital","status","baptized","baptismDate","welcomeDate","emName","emPhone","emPlace","fatherName","fatherStatus","motherName","motherStatus"];
+function download(text, type, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+}
+function exportMembers() {
+  const cell = v => { v = String(v || ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const rows = [fields, ...data.members.map(m => fields.map(f => m[f]))];
+  download("\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n"), "text/csv", "members.csv");
+}
+function parseCSV(text) {
+  const sep = text.split("\n")[0].includes(";") ? ";" : ",";
+  const rows = [[""]]; let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], row = rows[rows.length - 1];
+    if (c === '"') {
+      if (quoted && text[i+1] === '"') { row[row.length-1] += '"'; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && c === sep) row.push("");
+    else if (!quoted && c === "\n") rows.push([""]);
+    else if (quoted || c !== "\r") row[row.length-1] += c;
+  }
+  return rows.filter(r => r.some(v => v.trim()));
+}
+async function importMembers(file) {
+  if (!file) return;
+  const [head, ...rows] = parseCSV((await file.text()).replace(/^\ufeff/, ""));
+  if (!head || !head.includes("name")) return alert("The first row must have the column names. Export first to get a template.");
+  if (!confirm(`Import ${rows.length} row(s)? Rows with an existing Member ID will update that member.`)) return render();
+  const before = JSON.stringify(data);
+  let count = 0;
+  rows.forEach(r => {
+    const item = {};
+    head.forEach((h, i) => {
+      if (!fields.includes(h)) return;
+      let v = (r[i] || "").trim().replace(/^'(?=[=+\-@])/, "");
+      const d = /Date$|^birth$/.test(h) && v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (d) v = `${d[3]}-${d[2].padStart(2,"0")}-${d[1].padStart(2,"0")}`;
+      item[h] = v;
+    });
+    if (!item.name) return;
+    const old = item.memberId && data.members.find(m => m.memberId === item.memberId);
+    if (old) Object.assign(old, item);
+    else data.members.push({ ...item, id:Date.now() + count, memberId:item.memberId || nextNo() });
+    count++;
+  });
+  upgrade();
+  if (!save()) data = JSON.parse(before);
+  else alert(count + " member(s) imported.");
+  render();
+}
+function backup() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type:"application/json" }));
+  a.download = "church-backup.json";
+  a.click();
+}
+async function restore(file) {
+  if (!file || !confirm("Replace current records with this backup?")) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.members) || !Array.isArray(d.users)) throw 0;
+    d.members.concat(d.users).forEach(x => x.id = Number(x.id));
+    d.users.forEach(u => { if (!String(u.fileData).startsWith("data:")) delete u.fileData; });
+    data = d; upgrade(); save(); render();
+  } catch (e) { alert("That is not a valid backup file."); }
+}
+render();
+</script>
+</body>
+</html>

@@ -1,63 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Leadership Login</title>
+<link rel="icon" type="image/png" href="faricon.png">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; background:#0f172a; color:#fff; font-family:"Segoe UI", system-ui, sans-serif; }
+  main { width:100%; max-width:504px; padding:32px 32px 24px; background:#1b263b; border:1px solid #334155; border-radius:18px; text-align:center; box-shadow:0 20px 40px #0006; }
+  .logo { width:125px; height:125px; border-radius:50%; background:#fff; object-fit:contain; }
+  .tag { margin:14px 0 0; color:#a5b4fc; font-size:12px; font-weight:700; letter-spacing:2px; }
+  h1 { margin:6px 0 2px; font-size:23px; }
+  .sub { margin:0 0 24px; color:#94a3b8; font-size:14px; }
+  label { display:block; margin:14px 0 6px; text-align:left; font-size:14px; font-weight:600; color:#cbd5e1; }
+  input { width:100%; padding:13px 14px; font-size:16px; color:#fff; background:#111a2f; border:1px solid #334155; border-radius:9px; }
+  input:focus { outline:2px solid #6366f1; }
+  button { width:100%; margin-top:16px; padding:13px; font-size:14px; font-weight:600; color:#fff; background:#4f39f6; border:0; border-radius:12px; cursor:pointer; }
+  a { display:inline-block; margin-top:20px; color:#cbd5e1; font-size:14px; text-decoration:none; }
+  footer { margin-top:20px; padding-top:16px; border-top:1px solid #334155; font-size:12px; color:#94a3b8; line-height:1.7; }
+  footer span { color:#64748b; font-size:11px; }
+  #signin { display:none; }
+  #signin:target { display:block; }
+  #signin:target ~ #reset { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="faricon.png" alt="Church of the Nazarene logo">
+  <p class="tag">NFDMS · REMERA</p>
+  <h1>Church Leadership Login</h1>
+  <p class="sub">Church of the Nazarene, Remera · Kigali, Rwanda</p>
 
-    <!-- Portal Title -->
-    <title>Nazarene Family Data Management System (NFDMS) | Church Portal</title>
+  <div id="signin">
+    <form>
+      <label for="user">Email or username</label>
+      <input id="user" type="text" autocomplete="username">
+      <label for="pass">Password</label>
+      <input id="pass" type="password" autocomplete="current-password">
+      <button type="button">Sign in</button>
+    </form>
+    <a href="#reset">Forgot password?</a>
+  </div>
 
-    <!-- Primary Meta Tags -->
-    <meta
-      name="description"
-      content="Official church member, family record, and administration portal for the Church of the Nazarene, Remera (Kigali, Rwanda)."
-    />
-    <meta name="author" content="Church of the Nazarene, Remera" />
-    <meta name="theme-color" content="#0f172a" />
+  <div id="reset">
+    <form>
+      <label for="email">Email or username</label>
+      <input id="email" type="text" autocomplete="username">
+      <button type="button">Send reset link</button>
+    </form>
+    <a href="#signin">Back to sign in</a>
+  </div>
 
-    <!-- Open Graph / Social Sharing (WhatsApp, Facebook, LinkedIn) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Nazarene Family Data Management System (NFDMS)" />
-    <meta
-      property="og:description"
-      content="Comprehensive church member and family record management portal for the Church of the Nazarene, Remera (Kigali, Rwanda)."
-    />
-    <meta property="og:image" content="/faricon.png" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Nazarene Family Data Management System (NFDMS)" />
-    <meta
-      name="twitter:description"
-      content="Church member and family record management portal for the Church of the Nazarene, Remera."
-    />
-
-    <!-- Favicon & App Icon -->
-    <link rel="icon" type="image/png" href="/faricon.png" />
-    <link rel="apple-touch-icon" href="/faricon.png" />
-
-    <!-- Google Fonts: Plus Jakarta Sans (UI) & JetBrains Mono (IDs/Data) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-
-  <body class="bg-slate-50 text-slate-900 antialiased font-sans selection:bg-blue-600 selection:text-white">
-    <!-- App Mount Point -->
-    <div id="root"></div>
-
-    <!-- Fallback message if JavaScript is disabled -->
-    <noscript>
-      <div style="padding: 2rem; text-align: center; font-family: sans-serif;">
-        <h2>JavaScript Required</h2>
-        <p>Please enable JavaScript in your browser to use the NFDMS Church Portal.</p>
-      </div>
-    </noscript>
-
-    <!-- Main Entry Script -->
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <footer>
+    Church of the Nazarene Remera Parish · Kigali, Rwanda<br>
+    <span>Compliant with Rwanda Law No. 058/2021 on Personal Data Protection</span>
+  </footer>
+</main>
+</body>
 </html>

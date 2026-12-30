@@ -51,7 +51,13 @@
     <form id="rform">
       <label for="email">Email or username</label>
       <input id="email" type="text" autocomplete="username" required>
-      <button>Send reset link</button>
+      <label for="code">Reset code (from your admin)</label>
+      <input id="code" type="text" autocomplete="one-time-code" required>
+      <label for="newpass">New password (8+ characters)</label>
+      <input id="newpass" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="confirm">Confirm new password</label>
+      <input id="confirm" type="password" minlength="8" autocomplete="new-password" required>
+      <button>Reset password</button>
     </form>
     <a href="#signin">Back to sign in</a>
   </div>
@@ -79,7 +85,9 @@ async function hashOf(password, salt) {
 $("lform").onsubmit = async e => {
   e.preventDefault();
   const name = $("user").value.trim().toLowerCase();
-  say("");
+  if (!users.length) { $("msg").innerHTML = 'No login exists in this browser yet. <a href="portal.html">Open the portal</a>, go to Users and add one.'; return; }
+  say("Checking…");
+  try {
   for (const u of users) {
     if (u.email.toLowerCase() !== name && u.name.toLowerCase() !== name) continue;
     if (await hashOf($("pass").value, u.salt) === u.hash) {
@@ -89,10 +97,32 @@ $("lform").onsubmit = async e => {
     }
   }
   say("Wrong email/username or password.");
+  } catch (err) { say("Sign in could not run. Open the site with an https:// address in an up-to-date browser."); }
 };
-$("rform").onsubmit = e => {
+$("rform").onsubmit = async e => {
   e.preventDefault();
-  say("No email was sent. Email reset is not set up yet. Ask your portal admin to set a new password in the Users tab.");
+  if ($("newpass").value !== $("confirm").value) return say("The passwords do not match.");
+  say("Checking…");
+  try {
+    const data = JSON.parse(localStorage.getItem("portal"));
+    const name = $("email").value.trim().toLowerCase();
+    const u = data.users.find(x => x.email.toLowerCase() === name || x.name.toLowerCase() === name);
+    const r = u && u.reset;
+    if (!r || Date.now() > r.expires || r.tries >= 5) return say("Wrong or expired code. Ask your admin for a new one.");
+    if (await hashOf($("code").value.trim().toUpperCase(), r.salt) !== r.hash) {
+      r.tries++;
+      localStorage.setItem("portal", JSON.stringify(data));
+      return say("Wrong or expired code. Ask your admin for a new one.");
+    }
+    u.salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    u.hash = await hashOf($("newpass").value, u.salt);
+    delete u.reset;
+    localStorage.setItem("portal", JSON.stringify(data));
+    users = data.users.filter(x => x.hash);
+    e.target.reset();
+    location.hash = "signin";
+    setTimeout(() => say("Password changed. Sign in with your new password."), 50);
+  } catch (err) { say("The password could not be reset in this browser."); }
 };
 </script>
 </body>

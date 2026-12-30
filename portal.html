@@ -11,34 +11,74 @@
 <title>Church Portal</title>
 <link rel="icon" type="image/png" href="faricon.png">
 <style>
+  :root { --black:#0a1128; --panel:#101a3a; --blue:#1d4ed8; --teal:#0f766e; --yellow:#ffc72c; --line:#263766; --text:#eef2ff; --soft:#a9b6d8; }
   * { box-sizing:border-box; }
-  body { margin:0; background:#0f172a; color:#e2e8f0; font-family:"Segoe UI", system-ui, sans-serif; }
-  header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:#1b263b; }
-  header img { width:42px; height:42px; border-radius:50%; background:#fff; }
-  nav { display:flex; flex-wrap:wrap; gap:6px; padding:12px 16px; }
-  button, .btn { padding:9px 14px; border:0; border-radius:8px; background:#334155; color:#fff; font-size:14px; cursor:pointer; }
-  button.on, button.main { background:#4f39f6; }
-  main { padding:0 16px 40px; max-width:1000px; margin:auto; }
-  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; background:#1b263b; padding:14px; border-radius:12px; }
-  label { font-size:13px; color:#94a3b8; }
-  input, select { display:block; width:100%; padding:9px; margin-top:4px; border-radius:8px; border:1px solid #334155; background:#111a2f; color:#fff; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
-  .card { background:#1b263b; padding:14px; border-radius:12px; }
-  .card b { display:block; font-size:28px; }
-  .scroll { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; }
-  th, td { text-align:left; padding:9px; border-bottom:1px solid #334155; }
-  a { color:#a5b4fc; }
-  .muted { color:#94a3b8; }
-  .stat { border-top:3px solid #6366f1; color:#94a3b8; }
-  .stat b { color:#fff; }
+  body { margin:0; min-height:100vh; background:linear-gradient(135deg,#061338,#0d3189 55%,#1d4ed8) fixed; color:var(--text); font-family:"Segoe UI", system-ui, sans-serif; position:relative; isolation:isolate; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:url(faricon.png) center / min(125vmin,1100px) no-repeat; opacity:.14; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 20px; background:var(--black); font-size:18px; border-bottom:4px solid var(--yellow); }
+  header img { width:52px; height:52px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 2px #fff; flex:none; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; padding:12px 20px; background:#0a1128e6; }
+  button, .btn { padding:9px 14px; border:0; border-radius:8px; background:#2b3b6b; color:#fff; font-size:14px; cursor:pointer; }
+  button:hover { filter:brightness(1.18); }
+  nav button { background:#17234a; font-weight:600; }
+  button.on, button.main { background:var(--blue); }
+  nav button.on { background:var(--yellow); color:var(--black); }
+  button[onclick^="edit("] { background:var(--yellow); color:var(--black); }
+  button[onclick^="remove"] { background:var(--teal); }
+  nav button[onclick^="logout"] { margin-left:auto; background:transparent; border:1px solid var(--soft); }
+  main { padding:0 16px 40px; width:100%; max-width:1600px; margin:auto; }
+  h2 { border-left:6px solid var(--yellow); padding-left:12px; }
+  main > p { line-height:2.2; }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:10px; background:var(--black); padding:18px; border-radius:12px; border-top:4px solid var(--blue); }
+  form button { align-self:end; }
+  label { font-size:13px; font-weight:600; color:var(--soft); }
+  input, select { display:block; width:100%; padding:9px; margin-top:4px; border-radius:8px; border:1px solid #31447a; background:#142046; color:#fff; }
+  input[type=file] { max-width:340px; }
+  input:focus, select:focus { outline:2px solid #6d94ff; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  .card { background:var(--black); padding:16px; border-radius:12px; border:1px solid var(--line); box-shadow:0 8px 24px #0004; }
+  .card b { display:block; font-size:32px; margin-top:4px; color:#fff; }
+  .stat { font-weight:600; color:var(--soft); border-top:5px solid var(--blue); }
+  .stat:nth-child(2) { border-top-color:#38bdf8; }
+  .stat:nth-child(3) { border-top-color:var(--yellow); }
+  .stat:nth-child(4) { border-top-color:#2dd4bf; }
+  .stat:nth-child(5) { border-top-color:#fff; }
+  .stat:nth-child(6) { border-top-color:#a78bfa; }
   .panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:12px; margin-top:12px; }
   .panels h3 { margin-top:0; }
   .row { display:flex; justify-content:space-between; margin-top:10px; font-size:14px; }
-  .bar { height:8px; margin-top:4px; background:#334155; border-radius:8px; overflow:hidden; }
-  .bar i { display:block; height:100%; background:#6366f1; }
-  .pill { padding:3px 10px; border-radius:20px; background:#475569; font-size:12px; }
+  .bar { height:9px; margin-top:4px; background:#223159; border-radius:8px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#4f7cff; }
+  .card:nth-child(2) .bar i { background:#38bdf8; }
+  .card:nth-child(3) .bar i { background:var(--yellow); }
+  .card:nth-child(4) .bar i { background:#2dd4bf; }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; background:var(--black); }
+  th, td { text-align:left; padding:9px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  th { background:#1a2a5e; overflow-wrap:normal; }
+  a { color:#9db8ff; }
+  .muted { color:#c3cdea; }
+  .pill { padding:3px 8px; border-radius:20px; background:#475569; font-size:12px; }
   .pill.ok { background:#166534; }
+  table.wide { font-size:12px; }
+  table.wide th, table.wide td { padding:8px 4px; }
+  table.wide button { display:block; width:100%; margin:2px 0; padding:6px; font-size:12px; }
+  table.wide .pill, table.wide button { white-space:nowrap; overflow-wrap:normal; }
+  table.wide .pill { padding:3px 5px; font-size:11px; }
+  table.wide td:nth-child(2) { overflow-wrap:break-word; }
+  @media (min-width:1280px) { table.wide td:nth-child(10) { white-space:nowrap; } }
+  @media (max-width:1279px) {
+    table.wide, table.wide tbody { display:block; background:none; }
+    table.wide tr { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; background:var(--black); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+    table.wide tr:has(th) { display:none; }
+    table.wide td { display:block; border:0; padding:0; font-size:14px; min-width:0; }
+    table.wide td::before { content:attr(data-label); display:block; font-size:11px; color:var(--soft); }
+  }
+  @media (max-width:600px) {
+    header { font-size:15px; padding:10px 12px; }
+    nav { display:grid; grid-template-columns:1fr 1fr; padding:10px 12px; }
+    nav button[onclick^="logout"] { margin:0; }
+    main { padding:0 10px 30px; }
+  }
 </style>
 </head>
 <body>
@@ -371,6 +411,15 @@ async function start() {
   render();
 }
 start();
+</script>
+<script>
+// Layout only: lets wide tables turn into cards on smaller screens.
+new MutationObserver(() => document.querySelectorAll("#view table").forEach(t => {
+  const heads = [...t.querySelectorAll("th")].map(th => th.textContent);
+  if (heads.length < 6) return;
+  t.classList.add("wide");
+  t.querySelectorAll("tr").forEach(tr => tr.querySelectorAll("td").forEach((td, i) => td.dataset.label = heads[i]));
+})).observe(document.getElementById("view"), { childList:true, subtree:true });
 </script>
 </body>
 </html>

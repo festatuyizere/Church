@@ -179,7 +179,7 @@ const views = {
     </form>` +
     table(["Name","Email","Role","File","Password",""], data.users.map(u => [esc(u.name), esc(u.email), esc(u.role),
       u.fileData ? `<a href="${esc(u.fileData)}" download="${esc(u.fileName)}">${esc(u.fileName)}</a>` : "None",
-      `${u.hash ? "Set" : "Not set"} <input type="password" id="pw${u.id}" placeholder="New password" autocomplete="new-password"><button onclick="setPassword(${u.id})">Save</button>`,
+      `${u.hash ? "Set" : "Not set"} <input type="password" id="pw${u.id}" placeholder="New password" autocomplete="new-password"><button onclick="setPassword(${u.id})">Save</button> <button onclick="resetCode(${u.id})">Reset code</button>`,
       `<button onclick="remove('users',${u.id})">Delete</button>`]))
 };
 
@@ -236,6 +236,15 @@ async function setPassword(id) {
   Object.assign(data.users.find(u => u.id === id), safe);
   if (save()) alert("Password saved.");
   render();
+}
+async function resetCode(id) {
+  const me = data.users.find(u => String(u.id) === sessionStorage.getItem("portalUser"));
+  if (me && me.role !== "Admin" && data.users.some(u => u.role === "Admin" && u.hash)) return alert("Only an Admin can create reset codes.");
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), n => chars[n % 32]).join("");
+  const user = data.users.find(u => u.id === id);
+  user.reset = { ...await protect(code), expires:Date.now() + 15 * 60000, tries:0 };
+  if (save()) alert("Reset code for " + user.name + ": " + code + "\nValid for 15 minutes. It is shown only once.");
 }
 function add(list, item) {
   data[list].push({ ...item, id:Date.now() });

@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+  // Show .../Church/portal instead of .../Church/portal.html (GitHub Pages serves both)
+  if (location.pathname.endsWith("/portal.html"))
+    history.replaceState(null, "", location.pathname.slice(0, -5) + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Church Portal</title>
 <link rel="icon" type="image/png" href="faricon.png">

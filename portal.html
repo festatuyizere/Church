@@ -15,11 +15,42 @@
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:linear-gradient(135deg,#061338,#0d3189 55%,#1d4ed8) fixed; color:var(--text); font-family:"Segoe UI", system-ui, sans-serif; position:relative; isolation:isolate; }
   body::before { content:""; position:fixed; inset:0; z-index:-1; background:url(faricon.png) center / min(125vmin,1100px) no-repeat; opacity:.14; }
-  header { display:flex; align-items:center; gap:14px; padding:14px 20px; background:var(--black); font-size:18px; border-bottom:4px solid var(--yellow); }
-  header img { width:52px; height:52px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 2px #fff; flex:none; }
+  
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes slideDown {
+    from { opacity:0; transform:translateY(-10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes barGrow {
+    from { transform:scaleX(0); }
+    to { transform:scaleX(1); }
+  }
+  .anim-in { animation:fadeUp .42s cubic-bezier(.16,1,.3,1) both; }
+  .card.stat { animation:fadeUp .45s cubic-bezier(.16,1,.3,1) both; transition:transform .2s ease, box-shadow .2s ease; }
+  .card.stat:nth-child(2) { animation-delay:.05s; }
+  .card.stat:nth-child(3) { animation-delay:.10s; }
+  .card.stat:nth-child(4) { animation-delay:.15s; }
+  .card.stat:nth-child(5) { animation-delay:.20s; }
+  .card.stat:nth-child(6) { animation-delay:.25s; }
+  .card.stat:hover { transform:translateY(-4px); box-shadow:0 14px 30px #0007; }
+  .panels .card { animation:fadeUp .5s cubic-bezier(.16,1,.3,1) both; transition:transform .2s ease; }
+  .panels .card:hover { transform:translateY(-2px); }
+
+  header { display:flex; align-items:center; gap:14px; padding:14px 20px; background:var(--black); font-size:18px; border-bottom:4px solid var(--yellow); animation:slideDown .35s ease both; }
+  header img { width:52px; height:52px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 2px #fff; flex:none; transition:transform .3s ease; }
+  header img:hover { transform:scale(1.06); }
+  header strong { flex:1; }
+  .lang-switch { width:auto; margin:0; padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:#142046; color:#fff; font-weight:600; font-size:13px; cursor:pointer; }
+  .lang-switch:focus { outline:2px solid var(--yellow); }
+
   nav { display:flex; flex-wrap:wrap; gap:6px; padding:12px 20px; background:#0a1128e6; }
-  button, .btn { padding:9px 14px; border:0; border-radius:8px; background:#2b3b6b; color:#fff; font-size:14px; cursor:pointer; }
-  button:hover { filter:brightness(1.18); }
+  button, .btn { padding:9px 14px; border:0; border-radius:8px; background:#2b3b6b; color:#fff; font-size:14px; cursor:pointer; transition:transform .15s ease, filter .15s ease, background .2s ease; }
+  button:hover { filter:brightness(1.18); transform:translateY(-1px); }
+  button:active { transform:translateY(0); }
   nav button { background:#17234a; font-weight:600; }
   button.on, button.main { background:var(--blue); }
   nav button.on { background:var(--yellow); color:var(--black); }
@@ -27,14 +58,21 @@
   button[onclick^="remove"] { background:var(--teal); }
   nav button[onclick^="logout"] { margin-left:auto; background:transparent; border:1px solid var(--soft); }
   main { padding:0 16px 40px; width:100%; max-width:1600px; margin:auto; }
-  h2 { border-left:6px solid var(--yellow); padding-left:12px; }
+  h2 { border-left:6px solid var(--yellow); padding-left:12px; animation:fadeUp .3s ease both; }
   main > p { line-height:2.2; }
-  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:10px; background:var(--black); padding:18px; border-radius:12px; border-top:4px solid var(--blue); }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:10px; background:var(--black); padding:18px; border-radius:12px; border-top:4px solid var(--blue); animation:fadeUp .4s ease both; }
   form button { align-self:end; }
   label { font-size:13px; font-weight:600; color:var(--soft); }
-  input, select { display:block; width:100%; padding:9px; margin-top:4px; border-radius:8px; border:1px solid #31447a; background:#142046; color:#fff; }
+  input, select { display:block; width:100%; padding:9px; margin-top:4px; border-radius:8px; border:1px solid #31447a; background:#142046; color:#fff; transition:border-color .2s ease; }
   input[type=file] { max-width:340px; }
-  input:focus, select:focus { outline:2px solid #6d94ff; }
+  input:focus, select:focus { outline:2px solid #6d94ff; border-color:transparent; }
+
+  /* Date filter bar */
+  .filter-bar { display:flex; flex-wrap:wrap; align-items:end; gap:12px; background:var(--black); padding:14px 18px; border-radius:12px; border:1px solid var(--line); border-left:5px solid var(--yellow); margin:12px 0; animation:fadeUp .38s ease both; }
+  .filter-bar label { flex:1 1 160px; margin:0; }
+  .filter-bar .count-badge { background:#142046; border:1px solid var(--yellow); color:var(--yellow); padding:9px 14px; border-radius:8px; font-weight:700; font-size:14px; white-space:nowrap; }
+  .filter-bar .count-badge span { color:#fff; font-size:16px; }
+
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
   .card { background:var(--black); padding:16px; border-radius:12px; border:1px solid var(--line); box-shadow:0 8px 24px #0004; }
   .card b { display:block; font-size:32px; margin-top:4px; color:#fff; }
@@ -48,12 +86,14 @@
   .panels h3 { margin-top:0; }
   .row { display:flex; justify-content:space-between; margin-top:10px; font-size:14px; }
   .bar { height:9px; margin-top:4px; background:#223159; border-radius:8px; overflow:hidden; }
-  .bar i { display:block; height:100%; background:#4f7cff; }
+  .bar i { display:block; height:100%; background:#4f7cff; transform-origin:left; animation:barGrow .7s cubic-bezier(.16,1,.3,1) both; }
   .card:nth-child(2) .bar i { background:#38bdf8; }
   .card:nth-child(3) .bar i { background:var(--yellow); }
   .card:nth-child(4) .bar i { background:#2dd4bf; }
-  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; background:var(--black); }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; background:var(--black); animation:fadeUp .4s ease both; }
   th, td { text-align:left; padding:9px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  tbody tr { transition:background .15s ease; }
+  tbody tr:hover { background:#142046; }
   th { background:#1a2a5e; overflow-wrap:normal; }
   a { color:#9db8ff; }
   .muted { color:#c3cdea; }
@@ -68,13 +108,13 @@
   @media (min-width:1280px) { table.wide td:nth-child(10) { white-space:nowrap; } }
   @media (max-width:1279px) {
     table.wide, table.wide tbody { display:block; background:none; }
-    table.wide tr { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; background:var(--black); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+    table.wide tr { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; background:var(--black); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; animation:fadeUp .35s ease both; }
     table.wide tr:has(th) { display:none; }
     table.wide td { display:block; border:0; padding:0; font-size:14px; min-width:0; }
     table.wide td::before { content:attr(data-label); display:block; font-size:11px; color:var(--soft); }
   }
   @media (max-width:600px) {
-    header { font-size:15px; padding:10px 12px; }
+    header { font-size:14px; padding:10px 12px; flex-wrap:wrap; }
     nav { display:grid; grid-template-columns:1fr 1fr; padding:10px 12px; }
     nav button[onclick^="logout"] { margin:0; }
     main { padding:0 10px 30px; }
@@ -82,17 +122,167 @@
 </style>
 </head>
 <body>
-<header><img src="faricon.png" alt=""><strong>Church of the Nazarene, Remera: Member Portal</strong></header>
+<header>
+  <img src="faricon.png" alt="">
+  <strong id="portalTitle">Church of the Nazarene, Remera: Member Portal</strong>
+  <select id="langSelect" class="lang-switch" aria-label="Language" onchange="setLang(this.value)">
+    <option value="en">English</option>
+    <option value="rw">Kinyarwanda</option>
+    <option value="fr">Français</option>
+    <option value="sw">Kiswahili</option>
+  </select>
+</header>
 <nav id="nav"></nav>
 <main id="view"></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
+const i18n = {
+  en: {
+    locale: "en-GB",
+    portalTitle: "Church of the Nazarene, Remera: Member Portal",
+    tabs: {
+      "Dashboard":"Dashboard","All members":"All members","Departments":"Departments",
+      "Families":"Families","Baptized":"Baptized","Not baptized":"Not baptized","Users":"Users"
+    },
+    logout:"Log out", noRecords:"No records yet.", noData:"No data yet.", choose:"Choose",
+    totalMembers:"Total members", active:"Active", baptized:"Baptized", notBaptized:"Not baptized",
+    married:"Married", families:"Families", upcomingBirthdays:"Upcoming birthdays (30 days)",
+    membersByDept:"Members by department", noDept:"No department", membershipStatus:"Membership status",
+    membersByDistrict:"Members by district", notRecorded:"Not recorded",
+    memberList:"Member list", registerNew:"Register new member",
+    exportCsv:"Export members (CSV)", importCsv:"Import members (CSV)",
+    filterByDate:"Filter by date", welcomeDate:"Date welcomed", baptismDate:"Date of baptism", birth:"Date of birth",
+    from:"From", to:"To", clear:"Clear filter", showing:"Showing", of:"of", membersWord:"member(s)",
+    edit:"Edit", delete:"Delete", remove:"Remove", add:"Add", newLabel:"New",
+    saveMember:"Save member", downloadBackup:"Download backup", restoreBackup:"Restore backup",
+    changePwd:"Change my password", giveAccess:"Give access", removeAccess:"Remove access",
+    fullName:"Full name", nationalId:"National ID (optional)", phone:"Contact (phone)", email:"Email (optional)",
+    province:"Province", district:"District", sector:"Sector", cell:"Cell",
+    department:"Department", family:"Family", maritalStatus:"Marital status", status:"Status",
+    emName:"Emergency contact name", emPhone:"Emergency contact phone", emPlace:"Emergency contact location",
+    father:"Father", mother:"Mother", today:"Today 🎉", days:"day(s)",
+    uploadOld:"Upload {n} record(s) saved in this browser",
+    colName:"Name", colDate:"Date", colIn:"In", colMemberId:"Member ID", colNationalId:"National ID",
+    colContact:"Contact", colEmail:"Email", colLocation:"Location", colBirthday:"Birthday",
+    colDept:"Department", colFamily:"Family", colMarital:"Marital", colBaptized:"Baptized",
+    colBaptismDate:"Baptism date", colWelcomed:"Welcomed", colStatus:"Status", colEm:"Emergency contact",
+    colRole:"Role", colFile:"File", deptWord:"department", familyWord:"family"
+  },
+  rw: {
+    locale: "rw-RW",
+    portalTitle: "Itorero ry'Umunazareti, Remera: Ihuriro ry'Abanyamuryango",
+    tabs: {
+      "Dashboard":"Incamake","All members":"Abanyamuryango bose","Departments":"Amashami",
+      "Families":"Imiryango","Baptized":"Ababatijwe","Not baptized":"Abatabatijwe","Users":"Abakoresha"
+    },
+    logout:"Sohoka", noRecords:"Nta makuru arahari.", noData:"Nta mibare irahari.", choose:"Hitamo",
+    totalMembers:"Abanyamuryango bose", active:"Bakora", baptized:"Ababatijwe", notBaptized:"Abatabatijwe",
+    married:"Abashatse", families:"Imiryango", upcomingBirthdays:"Amavuko ari imbere (iminsi 30)",
+    membersByDept:"Abanyamuryango ku ishami", noDept:"Nta shami", membershipStatus:"Uko abanyamuryango bahagaze",
+    membersByDistrict:"Abanyamuryango ku karere", notRecorded:"Ntibwanditswe",
+    memberList:"Urutonde rw'abanyamuryango", registerNew:"Andika umunyamuryango mushya",
+    exportCsv:"Kuramo urutonde (CSV)", importCsv:"Injiza urutonde (CSV)",
+    filterByDate:"Shungura ku itariki", welcomeDate:"Itariki yakiriweho", baptismDate:"Itariki y'umubatizo", birth:"Itariki y'amavuko",
+    from:"Guhera", to:"Kugeza", clear:"Hanagura", showing:"Hagaragara", of:"kuri", membersWord:"umunyamuryango/abanyamuryango",
+    edit:"Hindura", delete:"Siba", remove:"Kuraho", add:"Ongeraho", newLabel:"Gishya",
+    saveMember:"Bika umunyamuryango", downloadBackup:"Bika kopi (backup)", restoreBackup:"Subizamo kopi",
+    changePwd:"Hindura ijambo banga", giveAccess:"Tanga uburenganzira", removeAccess:"Kuraho uburenganzira",
+    fullName:"Amazina yose", nationalId:"Indangamuntu (si itegeko)", phone:"Telefoni", email:"Imeyili (si itegeko)",
+    province:"Intara", district:"Akarere", sector:"Umurenge", cell:"Akagari",
+    department:"Ishami", family:"Umuryango", maritalStatus:"Irangamimerere", status:"Imiterere",
+    emName:"Uwo kwitabaza", emPhone:"Telefoni y'uwo kwitabaza", emPlace:"Aho uwo kwitabaza aba",
+    father:"Data", mother:"Mama", today:"Uyu munsi 🎉", days:"umunsi/iminsi",
+    uploadOld:"Shyiramo amakuru {n} abitswe muri iyi browser",
+    colName:"Izina", colDate:"Itariki", colIn:"Mu", colMemberId:"Nimero", colNationalId:"Indangamuntu",
+    colContact:"Telefoni", colEmail:"Imeyili", colLocation:"Aho atuye", colBirthday:"Amavuko",
+    colDept:"Ishami", colFamily:"Umuryango", colMarital:"Irangamimerere", colBaptized:"Yabatijwe",
+    colBaptismDate:"Umubatizo", colWelcomed:"Yakiriwe", colStatus:"Imiterere", colEm:"Uwo kwitabaza",
+    colRole:"Uruhare", colFile:"Dosiye", deptWord:"ishami", familyWord:"umuryango"
+  },
+  fr: {
+    locale: "fr-FR",
+    portalTitle: "Église du Nazaréen, Remera : Portail des Membres",
+    tabs: {
+      "Dashboard":"Tableau de bord","All members":"Tous les membres","Departments":"Départements",
+      "Families":"Familles","Baptized":"Baptisés","Not baptized":"Non baptisés","Users":"Utilisateurs"
+    },
+    logout:"Déconnexion", noRecords:"Aucun enregistrement.", noData:"Aucune donnée.", choose:"Choisir",
+    totalMembers:"Total des membres", active:"Actifs", baptized:"Baptisés", notBaptized:"Non baptisés",
+    married:"Mariés", families:"Familles", upcomingBirthdays:"Anniversaires à venir (30 jours)",
+    membersByDept:"Membres par département", noDept:"Sans département", membershipStatus:"Statut des membres",
+    membersByDistrict:"Membres par district", notRecorded:"Non renseigné",
+    memberList:"Liste des membres", registerNew:"Inscrire un nouveau membre",
+    exportCsv:"Exporter les membres (CSV)", importCsv:"Importer les membres (CSV)",
+    filterByDate:"Filtrer par date", welcomeDate:"Date d'accueil", baptismDate:"Date de baptême", birth:"Date de naissance",
+    from:"Du", to:"Au", clear:"Réinitialiser", showing:"Affichage de", of:"sur", membersWord:"membre(s)",
+    edit:"Modifier", delete:"Supprimer", remove:"Retirer", add:"Ajouter", newLabel:"Nouveau",
+    saveMember:"Enregistrer le membre", downloadBackup:"Télécharger la sauvegarde", restoreBackup:"Restaurer la sauvegarde",
+    changePwd:"Changer mon mot de passe", giveAccess:"Donner l'accès", removeAccess:"Retirer l'accès",
+    fullName:"Nom complet", nationalId:"Carte d'identité (optionnel)", phone:"Téléphone", email:"E-mail (optionnel)",
+    province:"Province", district:"District", sector:"Secteur", cell:"Cellule",
+    department:"Département", family:"Famille", maritalStatus:"État civil", status:"Statut",
+    emName:"Contact d'urgence", emPhone:"Téléphone d'urgence", emPlace:"Lieu du contact d'urgence",
+    father:"Père", mother:"Mère", today:"Aujourd'hui 🎉", days:"jour(s)",
+    uploadOld:"Téléverser {n} enregistrement(s) de ce navigateur",
+    colName:"Nom", colDate:"Date", colIn:"Dans", colMemberId:"ID Membre", colNationalId:"ID National",
+    colContact:"Contact", colEmail:"E-mail", colLocation:"Lieu", colBirthday:"Anniversaire",
+    colDept:"Département", colFamily:"Famille", colMarital:"État civil", colBaptized:"Baptisé",
+    colBaptismDate:"Baptême", colWelcomed:"Accueilli", colStatus:"Statut", colEm:"Urgence",
+    colRole:"Rôle", colFile:"Fichier", deptWord:"département", familyWord:"famille"
+  },
+  sw: {
+    locale: "sw-KE",
+    portalTitle: "Kanisa la Nazareti, Remera: Tovuti ya Waumini",
+    tabs: {
+      "Dashboard":"Dashibodi","All members":"Waumini wote","Departments":"Idara",
+      "Families":"Familia","Baptized":"Waliobatizwa","Not baptized":"Wasioabatizwa","Users":"Watumiaji"
+    },
+    logout:"Ondoka", noRecords:"Hakuna kumbukumbu bado.", noData:"Hakuna data bado.", choose:"Chagua",
+    totalMembers:"Jumla ya waumini", active:"Hai", baptized:"Waliobatizwa", notBaptized:"Wasioabatizwa",
+    married:"Waliooa/olewa", families:"Familia", upcomingBirthdays:"Siku za kuzaliwa zijazo (siku 30)",
+    membersByDept:"Waumini kwa idara", noDept:"Haina idara", membershipStatus:"Hali ya uanachama",
+    membersByDistrict:"Waumini kwa wilaya", notRecorded:"Haikurekodiwa",
+    memberList:"Orodha ya waumini", registerNew:"Sajili muumini mpya",
+    exportCsv:"Hamisha waumini (CSV)", importCsv:"Ingiza waumini (CSV)",
+    filterByDate:"Chuja kwa tarehe", welcomeDate:"Tarehe ya kukaribishwa", baptismDate:"Tarehe ya ubatizo", birth:"Tarehe ya kuzaliwa",
+    from:"Kuanzia", to:"Hadi", clear:"Futa kichujio", showing:"Inaonyesha", of:"kati ya", membersWord:"muumini/waumini",
+    edit:"Hariri", delete:"Futa", remove:"Ondoa", add:"Ongeza", newLabel:"Mpya",
+    saveMember:"Hifadhi muumini", downloadBackup:"Pakua nakala", restoreBackup:"Rejesha nakala",
+    changePwd:"Badilisha nenosiri", giveAccess:"Toa idhini", removeAccess:"Ondoa idhini",
+    fullName:"Jina kamili", nationalId:"Kitambulisho (si lazima)", phone:"Simu", email:"Barua pepe (si lazima)",
+    province:"Mkoa", district:"Wilaya", sector:"Sekta", cell:"Kiini",
+    department:"Idara", family:"Familia", maritalStatus:"Hali ya ndoa", status:"Hali",
+    emName:"Jina la dharura", emPhone:"Simu ya dharura", emPlace:"Mahali pa dharura",
+    father:"Baba", mother:"Mama", today:"Leo 🎉", days:"siku",
+    uploadOld:"Pakia kumbukumbu {n} zilizohifadhiwa",
+    colName:"Jina", colDate:"Tarehe", colIn:"Katika", colMemberId:"Namba", colNationalId:"Kitambulisho",
+    colContact:"Simu", colEmail:"Barua pepe", colLocation:"Mahali", colBirthday:"Kuzaliwa",
+    colDept:"Idara", colFamily:"Familia", colMarital:"Ndoa", colBaptized:"Amebatizwa",
+    colBaptismDate:"Ubatizo", colWelcomed:"Alikaribishwa", colStatus:"Hali", colEm:"Dharura",
+    colRole:"Wajibu", colFile:"Faili", deptWord:"idara", familyWord:"familia"
+  }
+};
+
+let lang = localStorage.getItem("portalLang") || "en";
+if (!i18n[lang]) lang = "en";
+const t = k => (i18n[lang] && i18n[lang][k]) || i18n.en[k] || k;
+function setLang(l) {
+  lang = i18n[l] ? l : "en";
+  localStorage.setItem("portalLang", lang);
+  document.documentElement.lang = lang;
+  $("langSelect").value = lang;
+  $("portalTitle").textContent = t("portalTitle");
+  render();
+}
+
 const tabs = ["Dashboard","All members","Departments","Families","Baptized","Not baptized","Users"];
 let data = { members:[], users:[], depts:[], families:[] };
 let me = null;
 let tab = "Dashboard";
+let filterField = "welcomeDate", filterFrom = "", filterTo = "";
+
 async function logout() { await db.auth.signOut(); location.href = "./"; }
 let editId = null, adding = false;
 const places = {
@@ -102,11 +292,11 @@ const places = {
   "Eastern":["Bugesera","Gatsibo","Kayonza","Kirehe","Ngoma","Nyagatare","Rwamagana"],
   "Western":["Karongi","Ngororero","Nyabihu","Nyamasheke","Rubavu","Rusizi","Rutsiro"]
 };
-const opts = list => '<option value="">Choose</option>' + list.map(x => `<option>${x}</option>`).join("");
+const opts = list => `<option value="">${t("choose")}</option>` + list.map(x => `<option>${x}</option>`).join("");
 const baseDepts = ["Ibisonga","Protocol","Media","Intercession","Security","Member","Worship team"];
 const baseFamilies = ["Rusi","Deborah","Esther","Abigail","Jehovah Shammah","Jehovah Rapha","Jehovah Shalom","Jehovah Jireh","Jehovah Sabaoth","Jehovah Raah","Abagabo"];
 const nextNo = () => "NZ-" + String(Math.max(0, ...data.members.map(m => Number((m.memberId || "").slice(3)) || 0)) + 1).padStart(4, "0");
-// Fills in missing fields on imported or older records.
+
 function upgrade() {
   data.members.forEach(m => {
     m.memberId ||= nextNo();
@@ -117,7 +307,44 @@ function upgrade() {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-// Supabase returns at most 1000 rows at a time, so read in pages.
+
+// Animate numbers smoothly
+function animateCounters() {
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const target = Number(el.dataset.count) || 0;
+    const duration = 650;
+    const start = performance.now();
+    const step = now => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function getFilteredMembers(list) {
+  return list.filter(m => {
+    if (!filterFrom && !filterTo) return true;
+    const val = (m[filterField] || "").slice(0, 10);
+    if (!val) return false;
+    if (filterFrom && val < filterFrom) return false;
+    if (filterTo && val > filterTo) return false;
+    return true;
+  });
+}
+
+function applyDateFilter(field, from, to) {
+  filterField = field; filterFrom = from; filterTo = to;
+  render();
+}
+
+function clearDateFilter() {
+  filterFrom = ""; filterTo = "";
+  render();
+}
+
 async function readAll(name, order) {
   const all = [];
   for (let from = 0; ; from += 1000) {
@@ -138,7 +365,6 @@ async function load() {
   for (const [list, key] of [["depts","dept"],["families","family"]])
     data.members.forEach(m => { if (m[key] && !data[list].includes(m[key])) data[list].push(m[key]); });
 }
-// Runs one database change, reports any error, then reloads what is online.
 async function send(query) {
   const { error } = await query;
   if (error) alert("Not saved: " + (error.code === "23505" ? "that record or number already exists. Please try again." : error.message));
@@ -147,29 +373,30 @@ async function send(query) {
 }
 const toRow = ({ id, memberId, ...rest }) => ({ id, member_id:memberId, data:rest });
 function table(heads, rows) {
-  if (!rows.length) return "<p>No records yet.</p>";
+  if (!rows.length) return `<p class="muted anim-in">${t("noRecords")}</p>`;
   return `<div class="scroll"><table><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
 function memberTable(list) {
-  return table(["Member ID","Name","National ID","Contact","Email","Location","Birthday","Department","Family","Marital","Baptized","Baptism date","Welcomed","Status","Emergency contact","Father","Mother",""],
+  return table([t("colMemberId"),t("colName"),t("colNationalId"),t("colContact"),t("colEmail"),t("colLocation"),t("colBirthday"),t("colDept"),t("colFamily"),t("colMarital"),t("colBaptized"),t("colBaptismDate"),t("colWelcomed"),t("colStatus"),t("colEm"),t("father"),t("mother"),""],
     list.map(m => [esc(m.memberId), esc(m.name), esc(m.nationalId), esc(m.phone), esc(m.email), esc([m.cell, m.sector, m.district, m.province].filter(Boolean).join(", ")),
       esc(m.birth), esc(m.dept), esc(m.family), esc(m.marital), esc(m.baptized), esc(m.baptismDate), esc(m.welcomeDate),
       `<span class="pill ${m.status === "Active" ? "ok" : ""}">${esc(m.status)}</span>`,
       esc([m.emName, m.emPhone, m.emPlace].filter(Boolean).join(", ")),
       ...["father","mother"].map(p => esc([m[p+"Name"], m[p+"Status"]].filter(Boolean).join(", "))),
-      `<button onclick="edit(${m.id})">Edit</button> <button onclick="remove('members',${m.id})">Delete</button>`]));
+      `<button onclick="edit(${m.id})">${t("edit")}</button> <button onclick="remove('members',${m.id})">${t("delete")}</button>`]));
 }
 function bars(title, key, none) {
   const n = {};
   data.members.forEach(m => { const k = m[key] || none; n[k] = (n[k] || 0) + 1; });
   return `<section class="card"><h3>${title}</h3>${Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
-    `<div class="row"><span>${esc(k)}</span><span>${v}</span></div><div class="bar"><i style="width:${v / data.members.length * 100}%"></i></div>`).join("") || "<p>No data yet.</p>"}</section>`;
+    `<div class="row"><span>${esc(k)}</span><span>${v}</span></div><div class="bar"><i style="width:${data.members.length ? (v / data.members.length * 100) : 0}%"></i></div>`).join("") || `<p>${t("noData")}</p>`}</section>`;
 }
-function grouped(key, list, label) {
-  return `<form onsubmit="addGroup(event,'${list}')"><label>New ${label}<input name="name" required></label><button class="main">Add ${label}</button></form>` +
+function grouped(key, list, labelKey) {
+  const lbl = t(labelKey);
+  return `<form onsubmit="addGroup(event,'${list}')"><label>${t("newLabel")} ${lbl}<input name="name" required></label><button class="main">${t("add")} ${lbl}</button></form>` +
     data[list].map((name, i) => {
       const found = data.members.filter(m => m[key] === name);
-      return `<h3>${esc(name)} (${found.length}) ${found.length ? "" : `<button onclick="removeGroup('${list}',${i})">Remove</button>`}</h3>${found.length ? memberTable(found) : ""}`;
+      return `<h3 class="anim-in">${esc(name)} (${found.length}) ${found.length ? "" : `<button onclick="removeGroup('${list}',${i})">${t("remove")}</button>`}</h3>${found.length ? memberTable(found) : ""}`;
     }).join("");
 }
 async function addGroup(e, list) {
@@ -198,61 +425,87 @@ function birthdays() {
 const views = {
   "Dashboard": () => {
     const total = data.members.length, count = (k, v) => data.members.filter(m => m[k] === v).length;
-    const cards = [["Total members",total],["Active",count("status","Active")],["Baptized",count("baptized","Yes")],["Not baptized",total - count("baptized","Yes")],["Married",count("marital","Married")],["Families",new Set(data.members.map(m => m.family).filter(Boolean)).size]];
-    return `<p class="muted">${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p>
-      <div class="cards">${cards.map(c => `<div class="card stat">${c[0]}<b>${c[1]}</b></div>`).join("")}</div>
-      <div class="panels"><section class="card"><h3>Upcoming birthdays (30 days)</h3>${table(["Name","Date","In"], birthdays().map(x => [esc(x.name), x.next.toLocaleDateString("en-GB",{day:"numeric",month:"short"}), x.days ? x.days + " day(s)" : "Today 🎉"]))}</section>
-      ${bars("Members by department","dept","No department")}${bars("Membership status","status","Active")}${bars("Members by district","district","Not recorded")}</div>`;
+    const cards = [
+      [t("totalMembers"), total],
+      [t("active"), count("status","Active")],
+      [t("baptized"), count("baptized","Yes")],
+      [t("notBaptized"), total - count("baptized","Yes")],
+      [t("married"), count("marital","Married")],
+      [t("families"), new Set(data.members.map(m => m.family).filter(Boolean)).size]
+    ];
+    return `<p class="muted anim-in">${new Date().toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p>
+      <div class="cards">${cards.map(c => `<div class="card stat">${c[0]}<b data-count="${c[1]}">0</b></div>`).join("")}</div>
+      <div class="panels"><section class="card"><h3>${t("upcomingBirthdays")}</h3>${table([t("colName"),t("colDate"),t("colIn")], birthdays().map(x => [esc(x.name), x.next.toLocaleDateString(t("locale"),{day:"numeric",month:"short"}), x.days ? x.days + " " + t("days") : t("today")]))}</section>
+      ${bars(t("membersByDept"),"dept",t("noDept"))}${bars(t("membershipStatus"),"status",t("active"))}${bars(t("membersByDistrict"),"district",t("notRecorded"))}</div>`;
   },
-  "All members": () => `<p><button class="${adding ? "" : "on"}" onclick="show(false)">Member list</button> <button class="${adding ? "on" : ""}" onclick="show(true)">Register new member</button></p>` + (!adding ? `<p><button onclick="exportMembers()">Export members (CSV)</button> <label>Import members (CSV)<input type="file" accept=".csv" onchange="importMembers(this.files[0])"></label></p>` + memberTable(data.members) : `<form id="mform">
-      <label>Full name<input name="name" required></label>
-      <label>National ID (optional)<input name="nationalId" inputmode="numeric"></label>
-      <label>Contact (phone)<input name="phone" type="tel" required></label>
-      <label>Email (optional)<input name="email" type="email"></label>
-      <label>Province<select name="province" required>${opts(Object.keys(places))}</select></label>
-      <label>District<select name="district" required></select></label>
-      <label>Sector<input name="sector" required></label>
-      <label>Cell<input name="cell" required></label>
-      <label>Date of birth<input name="birth" type="date"></label>
-      <label>Department<select name="dept" required>${opts(data.depts.map(esc))}</select></label>
-      <label>Family<select name="family" required>${opts(data.families.map(esc))}</select></label>
-      <label>Marital status<select name="marital" required><option value="">Choose</option><option>Single</option><option>Married</option></select></label>
-      <label>Status<select name="status"><option>Active</option><option>Inactive</option></select></label>
-      <label>Baptized<select name="baptized"><option>Yes</option><option>No</option></select></label>
-      <label>Emergency contact name<input name="emName" required></label>
-      <label>Emergency contact phone<input name="emPhone" type="tel" required></label>
-      <label>Emergency contact location<input name="emPlace" required></label>
-      <label>Date of baptism<input name="baptismDate" type="date"></label>
-      <label>Date welcomed in church<input name="welcomeDate" type="date"></label>
-      ${[["father","Father"],["mother","Mother"]].map(([p, t]) => `
-      <label>${t}'s full name<input name="${p}Name"></label>
-      <label>${t}'s status<select name="${p}Status"><option value="">Unknown</option><option>Alive</option><option>Deceased</option></select></label>`).join("")}
-      <button class="main">Save member</button>
+  "All members": () => {
+    const filtered = getFilteredMembers(data.members);
+    const filterUI = `<div class="filter-bar">
+      <label>${t("filterByDate")}
+        <select onchange="applyDateFilter(this.value, filterFrom, filterTo)">
+          <option value="welcomeDate" ${filterField==="welcomeDate"?"selected":""}>${t("welcomeDate")}</option>
+          <option value="baptismDate" ${filterField==="baptismDate"?"selected":""}>${t("baptismDate")}</option>
+          <option value="birth" ${filterField==="birth"?"selected":""}>${t("birth")}</option>
+        </select>
+      </label>
+      <label>${t("from")}<input type="date" value="${filterFrom}" onchange="applyDateFilter(filterField, this.value, filterTo)"></label>
+      <label>${t("to")}<input type="date" value="${filterTo}" onchange="applyDateFilter(filterField, filterFrom, this.value)"></label>
+      <button onclick="clearDateFilter()">${t("clear")}</button>
+      <div class="count-badge">${t("showing")} <span data-count="${filtered.length}">0</span> ${t("of")} <span data-count="${data.members.length}">0</span> ${t("membersWord")}</div>
+    </div>`;
+    return `<p><button class="${adding ? "" : "on"}" onclick="show(false)">${t("memberList")}</button> <button class="${adding ? "on" : ""}" onclick="show(true)">${t("registerNew")}</button></p>` + (!adding ? `<p><button onclick="exportMembers()">${t("exportCsv")}</button> <label>${t("importCsv")}<input type="file" accept=".csv" onchange="importMembers(this.files[0])"></label></p>` + filterUI + memberTable(filtered) : `<form id="mform">
+      <label>${t("fullName")}<input name="name" required></label>
+      <label>${t("nationalId")}<input name="nationalId" inputmode="numeric"></label>
+      <label>${t("phone")}<input name="phone" type="tel" required></label>
+      <label>${t("email")}<input name="email" type="email"></label>
+      <label>${t("province")}<select name="province" required>${opts(Object.keys(places))}</select></label>
+      <label>${t("district")}<select name="district" required></select></label>
+      <label>${t("sector")}<input name="sector" required></label>
+      <label>${t("cell")}<input name="cell" required></label>
+      <label>${t("birth")}<input name="birth" type="date"></label>
+      <label>${t("department")}<select name="dept" required>${opts(data.depts.map(esc))}</select></label>
+      <label>${t("family")}<select name="family" required>${opts(data.families.map(esc))}</select></label>
+      <label>${t("maritalStatus")}<select name="marital" required><option value="">${t("choose")}</option><option>Single</option><option>Married</option></select></label>
+      <label>${t("status")}<select name="status"><option>Active</option><option>Inactive</option></select></label>
+      <label>${t("baptized")}<select name="baptized"><option>Yes</option><option>No</option></select></label>
+      <label>${t("emName")}<input name="emName" required></label>
+      <label>${t("emPhone")}<input name="emPhone" type="tel" required></label>
+      <label>${t("emPlace")}<input name="emPlace" required></label>
+      <label>${t("baptismDate")}<input name="baptismDate" type="date"></label>
+      <label>${t("welcomeDate")}<input name="welcomeDate" type="date"></label>
+      ${[["father",t("father")],["mother",t("mother")]].map(([p, lbl]) => `
+      <label>${lbl}<input name="${p}Name"></label>
+      <label>${lbl} (${t("status")})<select name="${p}Status"><option value="">Unknown</option><option>Alive</option><option>Deceased</option></select></label>`).join("")}
+      <button class="main">${t("saveMember")}</button>
     </form>
-    <p><button onclick="backup()">Download backup</button> <label>Restore backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label></p>`),
-  "Departments": () => grouped("dept", "depts", "department"),
-  "Families": () => grouped("family", "families", "family"),
+    <p><button onclick="backup()">${t("downloadBackup")}</button> <label>${t("restoreBackup")}<input type="file" accept=".json" onchange="restore(this.files[0])"></label></p>`);
+  },
+  "Departments": () => grouped("dept", "depts", "deptWord"),
+  "Families": () => grouped("family", "families", "familyWord"),
   "Baptized": () => memberTable(data.members.filter(m => m.baptized === "Yes")),
   "Not baptized": () => memberTable(data.members.filter(m => m.baptized !== "Yes")),
   "Users": () => {
     const admin = me.role === "Admin";
-    const own = `<p><button onclick="changePassword()">Change my password</button></p>`;
+    const own = `<p><button onclick="changePassword()">${t("changePwd")}</button></p>`;
     const form = admin ? `<p class="muted">First create the login in Supabase (Authentication, Users, Add user). Then give it access here.</p><form id="uform">
-      <label>Full name<input name="name" required></label>
-      <label>Email<input name="email" type="email" required></label>
-      <label>Role<select name="role"><option>Admin</option><option>Pastor</option><option>Secretary</option><option>Department leader</option></select></label>
-      <label>Upload file (max 1 MB)<input name="file" type="file"></label>
-      <button class="main">Give access</button>
+      <label>${t("fullName")}<input name="name" required></label>
+      <label>${t("email")}<input name="email" type="email" required></label>
+      <label>${t("colRole")}<select name="role"><option>Admin</option><option>Pastor</option><option>Secretary</option><option>Department leader</option></select></label>
+      <label>${t("colFile")} (max 1 MB)<input name="file" type="file"></label>
+      <button class="main">${t("giveAccess")}</button>
     </form>` : "";
-    return own + form + table(["Name","Email","Role","File",""], data.users.map(u => [esc(u.name), esc(u.email), esc(u.role),
+    return own + form + table([t("colName"),t("colEmail"),t("colRole"),t("colFile"),""], data.users.map(u => [esc(u.name), esc(u.email), esc(u.role),
       String(u.file_data).startsWith("data:") ? `<a href="${esc(u.file_data)}" download="${esc(u.file_name)}">${esc(u.file_name)}</a>` : "None",
-      admin && u.user_id !== me.user_id ? `<button onclick="removeUser('${esc(u.user_id)}')">Remove access</button>` : ""]));
+      admin && u.user_id !== me.user_id ? `<button onclick="removeUser('${esc(u.user_id)}')">${t("removeAccess")}</button>` : ""]));
   }
 };
 
 function render() {
-  $("nav").innerHTML = tabs.map(t => `<button class="${t === tab ? "on" : ""}" onclick="editId=null;adding=false;tab='${t}';render()">${t}</button>`).join("") + '<button onclick="logout()">Log out</button>';
-  $("view").innerHTML = `<h2>${tab}</h2>` + (oldRecords().length ? `<p><button class="main" onclick="uploadOld()">Upload ${oldRecords().length} record(s) saved in this browser</button></p>` : "") + views[tab]();
+  $("langSelect").value = lang;
+  $("portalTitle").textContent = t("portalTitle");
+  $("nav").innerHTML = tabs.map(tb => `<button class="${tb === tab ? "on" : ""}" onclick="editId=null;adding=false;tab='${tb}';render()">${i18n[lang].tabs[tb] || tb}</button>`).join("") + `<button onclick="logout()">${t("logout")}</button>`;
+  $("view").innerHTML = `<h2>${i18n[lang].tabs[tab] || tab}</h2>` + (oldRecords().length ? `<p><button class="main" onclick="uploadOld()">${t("uploadOld").replace("{n}", oldRecords().length)}</button></p>` : "") + views[tab]();
+  animateCounters();
   if ($("mform")) {
     const form = $("mform"), old = data.members.find(m => m.id === editId);
     const districts = () => form.district.innerHTML = opts(places[form.province.value] || []);
@@ -266,7 +519,7 @@ function render() {
       if (!item.name.trim() || !item.phone.trim() || !item.dept.trim() || !item.family.trim()) return alert("Name, contact, department and family are required.");
       const row = toRow({ ...item, id:old ? old.id : Date.now(), memberId:old ? old.memberId : nextNo() });
       const ok = await send(old ? db.from("members").update(row).eq("id", old.id) : db.from("members").insert(row));
-      if (!ok) return; // keep the typed details on screen
+      if (!ok) return;
       editId = null; adding = false; render();
     };
   }
@@ -360,8 +613,6 @@ function backup() {
   a.download = "church-backup.json";
   a.click();
 }
-// Adds records from a backup or from this browser. It never deletes, and never
-// writes one person over another who happens to have the same Member ID.
 async function merge(list, update) {
   const changed = [];
   for (const source of list) {
@@ -377,7 +628,6 @@ async function merge(list, update) {
   for (const [kind, key] of [["depts","dept"],["families","family"]])
     new Set(changed.map(m => m[key]).filter(Boolean)).forEach(name => groups.push({ kind, name }));
   if (groups.length && !await send(db.from("groups").upsert(groups, { ignoreDuplicates:true }))) return false;
-  // send() reloads the online list, so build the rows before calling it.
   if (changed.length && !await send(db.from("members").upsert(changed.map(toRow)))) return false;
   alert(changed.length + " member(s) saved online.");
   return true;

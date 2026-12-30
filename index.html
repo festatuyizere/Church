@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Leadership Login</title>
+<link rel="icon" type="image/png" href="faricon.png">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; background:#0f172a; color:#fff; font-family:"Segoe UI", system-ui, sans-serif; }
+  main { width:100%; max-width:504px; padding:32px 32px 24px; background:#1b263b; border:1px solid #334155; border-radius:18px; text-align:center; box-shadow:0 20px 40px #0006; }
+  .logo { width:125px; height:125px; border-radius:50%; background:#fff; object-fit:contain; }
+  .tag { margin:14px 0 0; color:#a5b4fc; font-size:12px; font-weight:700; letter-spacing:2px; }
+  h1 { margin:6px 0 2px; font-size:23px; }
+  .sub { margin:0 0 24px; color:#94a3b8; font-size:14px; }
+  label { display:block; margin:14px 0 6px; text-align:left; font-size:14px; font-weight:600; color:#cbd5e1; }
+  input { width:100%; padding:13px 14px; font-size:16px; color:#fff; background:#111a2f; border:1px solid #334155; border-radius:9px; }
+  input:focus { outline:2px solid #6366f1; }
+  button { width:100%; margin-top:16px; padding:13px; font-size:14px; font-weight:600; color:#fff; background:#4f39f6; border:0; border-radius:12px; cursor:pointer; }
+  a { display:inline-block; margin-top:20px; color:#cbd5e1; font-size:14px; text-decoration:none; }
+  footer { margin-top:20px; padding-top:16px; border-top:1px solid #334155; font-size:12px; color:#94a3b8; line-height:1.7; }
+  footer span { color:#64748b; font-size:11px; }
+  #reset { display:none; }
+  #reset:target { display:block; }
+  body:has(#reset:target) #signin { display:none; }
+  #msg { margin:0 0 8px; padding:14px; border-radius:12px; background:#3b1028; border:1px solid #9f1239; color:#fecdd3; font-size:14px; text-align:left; }
+  #msg:empty { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="faricon.png" alt="Church of the Nazarene logo">
+  <p class="tag">NFDMS · REMERA</p>
+  <h1>Church Leadership Login</h1>
+  <p class="sub">Church of the Nazarene, Remera · Kigali, Rwanda</p>
+
+  <p id="msg" role="alert"></p>
+
+  <div id="signin">
+    <form id="lform">
+      <label for="user">Email or username</label>
+      <input id="user" type="text" autocomplete="username" required>
+      <label for="pass">Password</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <button>Sign in</button>
+    </form>
+    <a href="#reset">Forgot password?</a>
+  </div>
+
+  <div id="reset">
+    <form id="rform">
+      <label for="email">Email or username</label>
+      <input id="email" type="text" autocomplete="username" required>
+      <button>Send reset link</button>
+    </form>
+    <a href="#signin">Back to sign in</a>
+  </div>
+
+  <footer>
+    Church of the Nazarene Remera Parish · Kigali, Rwanda<br>
+    <span>Compliant with Rwanda Law No. 058/2021 on Personal Data Protection</span>
+  </footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let users = [];
+try { users = (JSON.parse(localStorage.getItem("portal")) || {}).users || []; } catch (e) {}
+users = users.filter(u => u.hash);
+const say = text => $("msg").textContent = text;
+onhashchange = () => say("");
+if (!users.length) $("msg").innerHTML = 'No login has been created on this device yet. <a href="portal.html">Open the portal</a> and add a user with a password.';
+
+async function hashOf(password, salt) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name:"PBKDF2", salt:enc.encode(salt), iterations:600000, hash:"SHA-256" }, key, 256);
+  return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("");
+}
+$("lform").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("user").value.trim().toLowerCase();
+  say("");
+  for (const u of users) {
+    if (u.email.toLowerCase() !== name && u.name.toLowerCase() !== name) continue;
+    if (await hashOf($("pass").value, u.salt) === u.hash) {
+      sessionStorage.setItem("portalUser", u.id);
+      location.href = "portal.html";
+      return;
+    }
+  }
+  say("Wrong email/username or password.");
+};
+$("rform").onsubmit = e => {
+  e.preventDefault();
+  say("No email was sent. Email reset is not set up yet. Ask your portal admin to set a new password in the Users tab.");
+};
+</script>
+</body>
+</html>
